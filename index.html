@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>👶 ベビーの性別発表</title>
+<meta name="description" content="男の子？女の子？プレゼントを開けて確かめてね🎁">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ベビーの性別発表">
+<meta property="og:title" content="👶 ベビーの性別発表">
+<meta property="og:description" content="男の子？女の子？プレゼントを開けて確かめてね🎁">
+<meta property="og:url" content="https://katsuan.github.io/babyq/">
+<meta property="og:image" content="https://katsuan.github.io/babyq/ogp.png?v=20261019">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f3ecff">
+<!-- アイコン・ロゴ・作成ページの OGP は tools/icon.py で作る -->
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+<!-- Q キット（確認の窓など。ページの見た目は下の CSS が上書きする） -->
+<link rel="stylesheet" href="https://katsuan.github.io/oqrn/shared/ui.css?v=20261117232934">
+<script src="https://katsuan.github.io/oqrn/shared/ui.js?v=20261117232934" defer></script>
+<style>
+  /* ===== 色・サイズはここで一括管理 ===== */
+  :root {
+    --boy: #5aa9e6;
+    --boy-deep: #2f7fc0;
+    --girl: #f48fb1;
+    --girl-deep: #d9557f;
+    --gold: #f5c542;
+    --gold-deep: #c98a00;
+    --line-green: #06c755;
+    --bg-top: #fff8f0;
+    --bg-bottom: #f3ecff;
+    --ink: #3d3450;
+    --ink-soft: #5f5675; /* 年配の方でも読めるよう濃いめ */
+    --card: rgba(255, 255, 255, 0.82);
+    --card-border: rgba(255, 255, 255, 0.95);
+    --shadow: 0 10px 30px rgba(90, 70, 130, 0.14);
+    --radius-lg: 28px;
+    --radius-md: 16px;
+    --radius-sm: 10px;
+    --gap: 16px;
+    --max-w: 440px;
+    --font: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", system-ui, sans-serif;
+    --reveal: var(--gold); /* 発表後に boy/girl に切り替わる */
+    --reveal-deep: var(--gold);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  /* iPhone・LINE の中のブラウザで、キーボードが出て画面がずれたとき、ページの外（黒）が見えないよう、ページそのものにも背景の色 */
+  html { background-color: var(--bg-bottom); }
+  body {
+    font-family: var(--font);
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--ink);
+    background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body.revealed { background: linear-gradient(180deg, #fff, color-mix(in srgb, var(--reveal) 28%, #fff)); }
+
+  .wrap {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 28px 16px 48px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    position: relative;
+    z-index: 2;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    padding: 22px 20px;
+    }
+
+  /* ===== ヘッダー ===== */
+  .hero { text-align: center; padding-top: 8px; }
+  .hero .eyebrow { font-size: 16px; font-weight: 700; color: var(--ink-soft); }
+  .hero h1 {
+    font-size: 32px; font-weight: 700; margin: 4px 0; line-height: 1.3;
+    background: linear-gradient(90deg, var(--boy-deep), var(--girl-deep));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero .names { font-size: 18px; color: var(--ink); font-weight: 700; }
+  .question {
+    display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin-top: 12px; align-items: center; font-weight: 700; font-size: 24px;
+  }
+  .question .b { color: var(--boy-deep); } .question .g { color: var(--girl-deep); }
+  .question .b, .question .g { white-space: nowrap; }
+  .question .or { font-size: 16px; color: var(--ink-soft); font-weight: 700; margin-left: 2px; }
+
+  /* ===== カウントダウン ===== */
+  .label { font-size: 18px; font-weight: 700; color: var(--ink); text-align: center; margin-bottom: 12px; }
+  .countdown { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .cd-cell {
+    background: #fff; border-radius: var(--radius-md); padding: 12px 4px; text-align: center;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.04);
+  }
+  .cd-num { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .cd-unit { font-size: 15px; color: var(--ink-soft); margin-top: 4px; }
+  .cd-done { text-align: center; font-size: 20px; font-weight: 700; }
+  /* 予定日までは「あと○日」だけを大きく */
+  .days-left { text-align: center; font-size: 22px; font-weight: 700; }
+  .due-sub { text-align: center; font-size: 16px; color: var(--ink-soft); margin-top: 2px; }
+  .nowrap { white-space: nowrap; }
+  .days-left b {
+    font-size: 60px; font-weight: 700; margin: 0 6px; font-variant-numeric: tabular-nums; line-height: 1.1;
+    background: linear-gradient(90deg, var(--boy-deep), var(--girl-deep)); /* タイトルと同じ青→ピンク */
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+
+  /* 使い方 */
+  .steps { list-style: none; margin: 4px 0 18px; display: flex; flex-direction: column; gap: 8px; }
+  .steps li { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 700; background: #fff; border-radius: var(--radius-md); padding: 10px 12px; }
+  .steps .n {
+    flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--boy), var(--girl)); color: #fff; font-size: 16px;
+  }
+
+  /* 妊娠週数プログレス */
+  .progress { margin-top: 18px; }
+  .progress-meta { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; color: var(--ink-soft); margin-bottom: 8px; }
+  .progress-meta #weekText { font-size: 17px; font-weight: 700; color: var(--ink); }
+  .bar { height: 12px; border-radius: 99px; background: #eee6f5; overflow: hidden; position: relative; }
+  .bar-fill {
+    height: 100%; width: 0; border-radius: 99px;
+    background: linear-gradient(90deg, var(--boy), var(--girl));
+    transition: width 1.4s cubic-bezier(.2,.8,.2,1);
+  }
+  .bar-baby {
+    position: absolute; top: -9px; font-size: 20px; transform: translateX(-50%);
+    transition: left 1.4s cubic-bezier(.2,.8,.2,1);
+  }
+
+  /* ===== カレンダー ===== */
+  .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .cal-title { font-weight: 700; font-size: 20px; }
+  .cal-btn {
+    width: 44px; height: 44px; border-radius: 50%; border: none; background: #fff; color: var(--ink);
+    font-size: 22px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.12);
+  }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+  .cal-dow { font-size: 14px; font-weight: 700; color: var(--ink-soft); padding: 4px 0; }
+  .cal-dow.sun { color: var(--girl-deep); } .cal-dow.sat { color: var(--boy-deep); }
+  /* 週のはじまり（日曜・月曜）の切りかえ。カレンダーの下に小さく */
+  .cal-week { display: block; margin: 10px auto 0; font-family: inherit; font-size: 14px; color: var(--ink-soft); background: none; border: none; text-decoration: underline; cursor: pointer; min-height: 44px; padding: 0 12px; }
+  .cal-day {
+    aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 17px;
+    border-radius: var(--radius-sm); position: relative; font-variant-numeric: tabular-nums;
+  }
+  .cal-day.muted { color: #d6d0e0; }
+  .cal-day.past { color: #a49cb4; }
+  .cal-day.today { box-shadow: inset 0 0 0 2px var(--ink-soft); font-weight: 700; }
+  .cal-day.reveal-day { background: color-mix(in srgb, var(--gold) 35%, #fff); font-weight: 700; }
+  .cal-day.due {
+    background: linear-gradient(135deg, var(--boy), var(--girl)); color: #fff; font-weight: 700;
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+  /* 予定日まで「あと○日」の節目 */
+  .cal-day.due::after { content: "👶"; position: absolute; top: -8px; right: -4px; font-size: 13px; }
+  .cal-legend { display: flex; gap: 6px 4px; justify-content: center; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+  .legend-item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .legend-arrow { color: var(--ink-soft); font-size: 18px; font-weight: 700; }
+  .legend-btn {
+    font-family: inherit; font-size: 15px; color: var(--ink-soft); cursor: pointer;
+    background: #fff; border: 1px solid #ebe4f3; border-radius: 99px; padding: 8px 10px;
+    display: inline-flex; align-items: center; transition: background .15s, transform .1s;
+  }
+  .legend-btn:active { transform: scale(.95); background: #f6f1fb; }
+  .legend-btn.current { border-color: var(--ink-soft); color: var(--ink); font-weight: 700; }
+  /* 大切な日(文字でも書いておく) */
+  /* カード上部の「あと○日」とカレンダーの区切り */
+  .due-block { padding-bottom: 20px; margin-bottom: 18px; border-bottom: 1px dashed #e3dcef; }
+  .key-dates { margin-top: 16px; border-top: 1px dashed #e3dcef; padding-top: 14px; display: flex; flex-direction: column; gap: 6px; font-size: 17px; }
+  .key-dates div { display: flex; justify-content: space-between; gap: 8px; }
+  .key-dates b { font-weight: 700; white-space: nowrap; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+  .dot.due { background: linear-gradient(135deg, var(--boy), var(--girl)); }
+  .dot.today { box-shadow: inset 0 0 0 2px var(--ink-soft); }
+  .dot.rv { background: color-mix(in srgb, var(--gold) 50%, #fff); }
+
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+
+  /* ===== 発表ボタン ===== */
+  .reveal-card { border: 2px solid color-mix(in srgb, var(--girl) 35%, var(--boy)); }
+  .cta {
+    width: 100%; border: none; border-radius: 99px; padding: 22px 18px; font-family: inherit;
+    font-size: 22px; font-weight: 700; color: #fff; cursor: pointer;
+    background: linear-gradient(90deg, var(--boy), var(--girl));
+    box-shadow: 0 8px 20px rgba(200, 120, 180, .35);
+    animation: glow 2.4s ease-in-out infinite;
+  }
+  .cta:disabled { background: #b9b1c7; box-shadow: none; animation: none; cursor: not-allowed; }
+  @keyframes glow { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+  .lock-note { text-align: center; font-size: 16px; line-height: 1.7; color: var(--ink); margin-top: 12px; }
+  .lock-note:empty { display: none; }
+  .sound-toggle {
+    display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px;
+    color: var(--ink-soft); margin-top: 14px; cursor: pointer; user-select: none;
+  }
+  .sound-toggle input { width: 22px; height: 22px; accent-color: var(--girl-deep); }
+
+  /* ===== 演出ステージ(全画面) ===== */
+  .stage {
+    position: fixed; inset: 0; z-index: 10; display: none; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; padding: 24px;
+    background: radial-gradient(circle at 50% 40%, #fff 0%, var(--bg-bottom) 70%);
+  }
+  .stage.show { display: flex; }
+  /* 結果画面: 中身が画面より高くなってもスクロールでき、収まるときは中央に置く */
+  .stage.done { justify-content: flex-start; overflow-y: auto; }
+  .stage.done .result { margin: auto 0; }
+  /* プレゼント画面の空欄(ヒント・残り回数など)が場所を取って結果が下にずれないように */
+  .stage.done .gift, .stage.done .hint, .stage.done .remain, .stage.done .taps, .stage.done .heart { display: none; }
+  .stage.dark { background: radial-gradient(circle at 50% 45%, #2a2340 0%, #0f0b1a 75%); color: #fff; transition: background .6s; }
+
+  .hint { font-size: 22px; color: var(--ink); margin-top: 26px; min-height: 1.5em; font-weight: 700; }
+  .stage.dark .hint { color: #e4ddf5; }
+  /* 演出をやめて戻るボタン(困ったとき用) */
+  .stage-close {
+    position: absolute; top: max(14px, env(safe-area-inset-top)); left: 14px;
+    font-family: inherit; font-size: 16px; font-weight: 700; color: var(--ink);
+    background: #fff; border: none; border-radius: 99px; padding: 10px 16px; box-shadow: 0 2px 8px rgba(0,0,0,.12); cursor: pointer;
+  }
+  .stage.dark .stage-close, .stage.done .stage-close { display: none; }
+  .taps { display: flex; gap: 10px; justify-content: center; margin-top: 14px; }
+  .tap-dot { width: 14px; height: 14px; border-radius: 50%; background: #e3dcef; transition: background .2s, transform .2s; }
+  .tap-dot.on { background: linear-gradient(135deg, var(--boy), var(--girl)); transform: scale(1.3); }
+
+  /* ギフトボックス(🎁絵文字) */
+  .gift {
+    position: relative; width: 240px; height: 240px; cursor: pointer; user-select: none; touch-action: manipulation;
+    display: flex; align-items: center; justify-content: center;
+    --grow: 1;
+  }
+  .gift-emoji {
+    font-size: 170px; line-height: 1; position: relative; z-index: 1;
+    transform: scale(var(--grow)); transition: transform .25s cubic-bezier(.3,1.8,.5,1), opacity .5s;
+    filter: drop-shadow(0 14px 18px rgba(90, 60, 120, .22));
+  }
+  .gift.idle .gift-emoji { animation: invite 1.6s ease-in-out infinite; }
+  /* タップを促す波紋 */
+  .gift::before, .gift::after {
+    content: ""; position: absolute; inset: 30px; border-radius: 50%;
+    border: 3px solid color-mix(in srgb, var(--girl) 55%, var(--boy));
+    opacity: 0; animation: ring 2s ease-out infinite;
+  }
+  .gift::after { animation-delay: 1s; }
+  .gift.busy::before, .gift.busy::after { animation: none; opacity: 0; }
+  /* 指アイコン */
+  .finger {
+    position: absolute; right: 10px; bottom: 6px; font-size: 48px; z-index: 2; pointer-events: none;
+    animation: poke 1.2s ease-in-out infinite; transition: opacity .3s;
+  }
+  .gift:not(.idle) .finger { opacity: 0; }
+  /* タップ時のキラキラ */
+  .spark { position: absolute; z-index: 3; pointer-events: none; font-size: 22px; animation: spark .7s ease-out forwards; }
+  /* タップで箱の後ろから飛び出す絵文字(z-index 0 = 🎁の後ろ) */
+  .pop {
+    position: absolute; left: 50%; top: 50%; z-index: 0; pointer-events: none; line-height: 1;
+    opacity: 0; animation: pop 1.4s cubic-bezier(.2,.7,.3,1) forwards;
+  }
+  /* 素早く箱の外へ出て、外側でゆっくり落ちながら消える */
+  @keyframes pop {
+    0%   { transform: translate(-50%, -50%) scale(.3) rotate(0); opacity: 0; }
+    10%  { opacity: .9; }
+    35%  { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(var(--rot)); opacity: .9; }
+    100% { transform: translate(calc(-50% + var(--dx) * 1.1), calc(-50% + var(--dy) + 40px)) scale(.9) rotate(var(--rot)); opacity: 0; }
+  }
+  .gift.shake-1 { animation: shake .35s; }
+  .gift.shake-2 { animation: shake .3s 2; }
+  .gift.shake-3 { animation: shakeBig .25s 3; }
+  .gift.open .gift-emoji { transform: scale(2.2); opacity: 0; transition: transform .6s ease-in, opacity .6s ease-in; }
+  .remain { font-size: 18px; font-weight: 700; color: var(--ink-soft); margin-top: 8px; min-height: 1.4em; }
+  .remain b { color: var(--girl-deep); font-size: 28px; margin: 0 2px; }
+
+  @keyframes invite { 0%,100% { transform: scale(1) rotate(0); } 10% { transform: scale(1.05) rotate(-4deg); } 20% { transform: scale(1.05) rotate(4deg); } 30% { transform: scale(1) rotate(0); } }
+  @keyframes ring { 0% { transform: scale(.7); opacity: .7; } 100% { transform: scale(1.25); opacity: 0; } }
+  @keyframes poke { 0%,100% { transform: translate(0, 0); } 50% { transform: translate(-10px, -12px); } }
+  @keyframes spark { 0% { transform: translate(-50%, -50%) scale(.4); opacity: 1; } 100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.2); opacity: 0; } }
+  @keyframes shake { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+  @keyframes shakeBig {
+    0%,100% { transform: rotate(0) scale(1); } 20% { transform: rotate(-12deg) scale(1.05); }
+    60% { transform: rotate(12deg) scale(1.08); }
+  }
+
+
+
+  /* ハートビート */
+  .heart { font-size: 90px; display: none; animation: beat 1s ease-in-out infinite; filter: drop-shadow(0 0 20px rgba(255,120,160,.6)); }
+  @keyframes beat { 0%,100% { transform: scale(1); } 15% { transform: scale(1.25); } 30% { transform: scale(1); } 45% { transform: scale(1.18); } }
+
+  /* 結果 */
+  .result { display: none; flex-direction: column; align-items: center; gap: 12px; }
+  .result.show { display: flex; }
+  .result .it { font-size: 22px; font-weight: 700; color: var(--ink); letter-spacing: .08em; animation: fadeUp .8s both; }
+  .result .answer {
+    font-size: 64px; font-weight: 700; color: var(--reveal-deep); line-height: 1.15;
+    animation: zoomIn 1s cubic-bezier(.2,1.6,.4,1) both .2s;
+    text-shadow: 0 6px 24px color-mix(in srgb, var(--reveal) 50%, transparent);
+  }
+  .result .answer.long { font-size: 40px; }
+  .result .emoji.many { font-size: 52px; white-space: nowrap; }
+  .result .emoji { font-size: 72px; animation: zoomIn 1s cubic-bezier(.2,1.6,.4,1) both .5s; }
+  .result .baby-name { font-size: 24px; font-weight: 700; color: var(--reveal-deep); animation: fadeUp .8s both .9s; }
+  /* 残り日数は結果(性別・名前・メッセージ)が出そろった後に、少し遅れて出す */
+  .result .due-left-result { font-size: 17px; font-weight: 700; color: var(--ink-soft); animation: fadeUp 1s both 2.4s; }
+  .result .due-left-result:empty { display: none; }
+  .result .due-left-result b { font-size: 26px; color: var(--reveal-deep); margin: 0 4px; font-variant-numeric: tabular-nums; }
+  /* 高さ0から中身の高さまで広げる(grid の 0fr→1fr)。広がるにつれ結果が上へ動いて場所を空ける */
+  .result .after-wrap { display: grid; grid-template-rows: 0fr; animation: makeRoom 1s ease both 3.8s; }
+  .result .after { min-height: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding: 0 8px; }
+  .result .after .actions { margin-bottom: 12px; } /* 余白は中身側に持たせ、閉じている間は高さ0にする */
+  @keyframes makeRoom { to { grid-template-rows: 1fr; } }
+  .result .msg { font-size: 18px; line-height: 1.8; color: var(--ink); max-width: 340px; white-space: pre-wrap; animation: fadeUp .8s both 1.2s; }
+  .result .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; animation: lateIn 1.2s ease both 4.4s; }
+  .pill {
+    border: none; border-radius: 99px; padding: 14px 22px; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer;
+    background: #fff; color: var(--reveal-deep); box-shadow: 0 4px 12px rgba(0,0,0,.1);
+  }
+  .pill.primary { background: var(--reveal); color: #fff; }
+  /* ボタンの前の線アイコン（Q キットの .ls-icon）と字の間 */
+  .pill .ls-icon, .sound-toggle .ls-icon, summary .ls-icon { margin-right: 4px; }
+  .share-box { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 14px; animation: lateIn 1.2s ease both 4s; }
+  .pill.suqsuq-btn { display: inline-block; margin: 4px auto 0; background: #fff4ef; color: #c4583f; text-decoration: none; }
+  .pill.suqsuq-btn[hidden] { display: none; }
+  .pill.line-btn.is-oqrn { display: inline-flex; align-items: center; justify-content: center; } /* おくるんのマーク（Q キットの is-oqrn）を文字の前に */
+  .pill.line-btn { background: var(--line-green); color: #fff; text-decoration: none; font-size: 18px; padding: 16px 32px; box-shadow: 0 6px 16px rgba(6, 199, 85, .3); }
+  /* 送るときの例文: 開くと全文が見え、そのままコピーできる */
+  .example { width: 100%; max-width: 340px; text-align: center; }
+  .example summary { cursor: pointer; font-size: 15px; font-weight: 700; color: var(--ink-soft); padding: 6px 0; text-decoration: underline; }
+  .example-text { white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; background: #fff; border-radius: var(--radius-md); padding: 12px; margin: 8px 0 10px; font-size: 15px; line-height: 1.7; color: var(--ink); }
+  .share-note { font-size: 14px; color: var(--ink-soft); text-align: center; line-height: 1.6; }
+  @keyframes zoomIn { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes fadeUp { 0% { transform: translateY(16px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+  /* 発表後のボタン類: 結果をスクショできるよう少し待ってからふわっと出す。出るまでは押せない */
+  @keyframes lateIn { 0% { transform: translateY(10px); opacity: 0; visibility: hidden; } 1% { visibility: visible; } 100% { transform: translateY(0); opacity: 1; visibility: visible; } }
+
+  /* 背景の浮遊バルーン */
+  .floaters { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+  .floater { position: absolute; bottom: -80px; font-size: 32px; opacity: .4; animation: floatUp linear infinite; }
+  @keyframes floatUp { 0% { transform: translateY(0) rotate(0); } 100% { transform: translateY(-120vh) rotate(25deg); } }
+
+  canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 20; }
+
+  /* 合言葉モーダル */
+  .modal { position: fixed; inset: 0; z-index: 30; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(40, 30, 60, .62); }
+  .modal.show { display: flex; }
+  .modal-box { width: 100%; max-width: 360px; background: #fff; border-radius: var(--radius-lg); padding: 24px 20px; text-align: center; box-shadow: var(--shadow); }
+  .modal-box.shake-1 { animation: shake .35s 2; }
+  .modal-box h2 { font-size: 22px; margin-bottom: 8px; }
+  .modal-box p { font-size: 16px; line-height: 1.7; color: var(--ink); margin-bottom: 14px; }
+  .modal-box input { width: 100%; font-family: inherit; font-size: 22px; text-align: center; padding: 12px; border-radius: var(--radius-md); border: 2px solid #e6def0; margin-bottom: 8px; }
+  .modal-box input:focus { outline: none; border-color: var(--girl); }
+  .pass-err { font-size: 16px; font-weight: 700; color: var(--girl-deep); min-height: 1.4em; margin-bottom: 8px; }
+  .modal-actions { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+  .modal-actions .pill { color: var(--ink-soft); }
+  .modal-actions .pill.primary { background: linear-gradient(90deg, var(--boy), var(--girl)); color: #fff; }
+
+  /* エラー / 未設定 */
+
+  .footer { text-align: center; font-size: 13px; color: var(--ink-soft); margin-top: 12px; }
+  .footer a { color: inherit; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+  /* 画像で保存：発表の結果を画像に描いて出し、長押しで保存してもらう */
+</style>
+</head>
+<body>
+
+<div class="floaters" id="floaters" aria-hidden="true"></div>
+
+<main class="wrap" id="main">
+  <section class="hero">
+    <div class="eyebrow">うれしいご報告です</div>
+    <h1 id="title">ベビーの性別発表</h1>
+    <div class="names" id="names"></div>
+    <div class="question"><span class="b">👦 男の子<span class="or">かな？</span></span><span class="g">女の子<span class="or">かな？</span> 👧</span></div>
+  </section>
+
+  <section class="card reveal-card">
+    <div class="label" id="revealLabel">発表の見かた</div>
+    <div id="revealCountdown"></div>
+    <ol class="steps" id="steps"></ol>
+    <button class="cta" id="startBtn">🎁 押して発表を見る</button>
+    <div class="lock-note" id="lockNote"></div>
+    <label class="sound-toggle"><input type="checkbox" id="soundOn" checked> <span class="ls-icon" data-icon="volume-2" aria-hidden="true"></span>音を出す</label>
+  </section>
+
+  <!-- 予定日までのカウントとカレンダーは1枚のカードにまとめる -->
+  <section class="card" id="calCard">
+    <div class="due-block" id="dueCard">
+      <div class="label" id="dueLabel">出産予定日まで</div>
+      <div id="dueCountdown"></div>
+      <div class="progress" id="progress">
+        <div class="progress-meta"><span id="weekText"></span><span>予定日 40週</span></div>
+        <div class="bar"><div class="bar-fill" id="barFill"></div><div class="bar-baby" id="barBaby">🤰</div></div>
+      </div>
+    </div>
+    <div class="cal-head">
+      <button class="cal-btn" id="calPrev" aria-label="前の月">‹</button>
+      <div class="cal-title" id="calTitle"></div>
+      <button class="cal-btn" id="calNext" aria-label="次の月">›</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-legend" id="calLegend">
+    </div>
+    <button type="button" class="cal-week" id="calWeek"></button>
+    <div class="key-dates" id="keyDates"></div>
+  </section>
+
+
+  <div class="footer"><a href="create.html">（パパ・ママ向け）発表ページを作る</a></div>
+</main>
+
+<!-- 演出ステージ -->
+<div class="stage" id="stage" aria-live="polite">
+  <button type="button" class="stage-close" id="stageClose">← もどる</button>
+  <div class="gift idle" id="gift" role="button" tabindex="0" aria-label="プレゼントをタップ">
+    <span class="gift-emoji">🎁</span>
+    <span class="finger">👆</span>
+  </div>
+  <div class="hint" id="hint">プレゼントをタップしてね</div>
+  <div class="remain" id="remain"></div>
+  <div class="heart" id="heart">💓</div>
+  <div class="taps" id="taps"></div>
+  <div class="result" id="result">
+    <div class="it" id="lead">生まれてくるのは…</div>
+    <div class="answer" id="answer"></div>
+    <div class="emoji" id="answerEmoji"></div>
+    <div class="baby-name" id="babyName"></div>
+    <div class="msg" id="msg"></div>
+    <div class="due-left-result" id="resultDue"></div>
+    <!-- ボタン類: 最初は場所を取らず、結果を画面中央に。少し後で場所を空けて出てくる -->
+    <div class="after-wrap"><div class="after">
+    <div class="share-box">
+      <a class="pill line-btn is-oqrn" id="lineFlexBtn" target="_blank" rel="noopener">カードで家族にも送る</a>
+      <p class="share-note">性別は書かずに、このページだけを送ります。<br>受け取った人も、プレゼントを開けて楽しめます🎁</p>
+      <details class="example">
+        <summary><span class="ls-icon" data-icon="send" aria-hidden="true"></span>自分で送るときの例文</summary>
+        <p class="example-text" id="exampleText"></p>
+        <button class="pill" id="exampleCopy" type="button">この例文をコピー</button>
+      </details>
+    </div>
+    <!-- すくすく（SuQSuQ）へ：出産予定日と名前を入れて「妊娠◯週」を写真に（予定日がまだ先のときだけ） -->
+    <a class="pill suqsuq-btn" id="suqsuqBtn" target="_blank" rel="noopener" hidden><span class="ls-icon" data-icon="sprout" aria-hidden="true"></span>すくすくで「妊娠◯週」を写真に</a>
+    <div class="actions">
+      <button class="pill" id="againBtn"><span class="ls-icon" data-icon="undo" aria-hidden="true"></span>もう一度見る</button>
+      <button class="pill" id="replayBtn">最初の画面へ</button>
+      <button class="pill" id="shareBtn">リンクをコピー</button>
+      <button class="pill" id="snapBtn"><span class="ls-icon" data-icon="camera" aria-hidden="true"></span>画像で保存</button>
+    </div>
+    </div></div>
+  </div>
+</div>
+
+<div class="modal" id="passModal">
+  <form class="modal-box" id="passBox">
+    <h2>🔑 合言葉を入れてください</h2>
+    <p>パパ・ママから教えてもらった<br>合言葉を、下の白い枠に入れてね。<br>わからないときはパパ・ママに聞いてみてね。</p>
+    <input id="passInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ここに入力" aria-label="合言葉">
+    <div class="pass-err" id="passErr"></div>
+    <div class="modal-actions">
+      <button type="button" class="pill" id="passCancel">やめる</button>
+      <button type="submit" class="pill primary">発表を見る</button>
+    </div>
+  </form>
+</div>
+
+<canvas id="confetti"></canvas>
+
+<!-- おくるんのカードの入口（LIFF ID とカードの URL は oqrn の shared/oqrn.js に1か所） -->
+<script src="https://katsuan.github.io/oqrn/shared/oqrn.js?v=20261117232934"></script>
+<script src="https://katsuan.github.io/oqrn/shared/week-start.js?v=20261117232934"></script>
+<script src="js/link.js?v=202612052241"></script>
+<script src="js/calendar.js?v=202612052241"></script>
+<script src="js/sound.js?v=202612052241"></script>
+<script src="js/confetti.js?v=202612052241"></script>
+<script src="app.js?v=202612052241"></script>
+<!-- 電波がなくても開けるように（sw.js） -->
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});</script>
+</body>
+</html>
